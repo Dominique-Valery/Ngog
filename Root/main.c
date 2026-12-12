@@ -33,7 +33,7 @@ int main(int argc, char *argv[]){
      SDL_SetRenderDrawColor(rendu, 180, 180, 200, 255);
      SDL_RenderLine(rendu, 0, 0, zone.w, zone.h);
 
-     SDL_FRect button = {0, zone.h, 500, 279};
+     SDL_FRect button = {0, zone.h - 279, 500, 279};
      SDL_SetRenderDrawColor(rendu, 250, 255, 200, 200);
      SDL_RenderFillRect(rendu, &button);
 
