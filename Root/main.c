@@ -26,19 +26,40 @@ int main(int argc, char *argv[]){
      }
 
 
-     SDL_SetRenderDrawColor(rendu, 8, 78, 180, 190);
-     SDL_RenderClear(rendu);
+     
+
+     SDL_Event evenement;
+     bool continuer = true;
+     SDL_FRect cursor;
+
+     while (continuer == true){
+
+         SDL_SetRenderDrawColor(rendu, 8, 78, 180, 190);
+         SDL_RenderClear(rendu);
 
 
-     SDL_SetRenderDrawColor(rendu, 180, 180, 200, 255);
-     SDL_RenderLine(rendu, 0, 0, zone.w, zone.h);
+         SDL_SetRenderDrawColor(rendu, 180, 180, 200, 255);
+         SDL_RenderLine(rendu, 0, 0, zone.w, zone.h);
 
-     SDL_FRect button = {0, zone.h - 279, 190, 80};
-     SDL_SetRenderDrawColor(rendu, 250, 255, 200, 200);
-     SDL_RenderFillRect(rendu, &button);
+         SDL_FRect button = {0, zone.h - 279, 190, 80};
+         SDL_SetRenderDrawColor(rendu, 250, 255, 200, 200);
+         SDL_RenderFillRect(rendu, &button);
 
-     SDL_RenderPresent(rendu);
-     SDL_Delay(60000);
+          while (SDL_PollEvent(&evenement)){
+               if (evenement.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
+                    cursor.x = evenement.button.x - 10;
+                    cursor.y = evenement.button.y - 10;
+                    cursor.w = 25;
+                    cursor.h = 25;
+                    SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
+                    SDL_RenderFillRect(rendu, &cursor);
+
+               }
+          }
+          SDL_RenderPresent(rendu);
+          SDL_Delay(800);
+     }
+
 
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
