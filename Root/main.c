@@ -68,6 +68,8 @@ int main(int argc, char *argv[]){
           SDL_Delay(0);
      }
 
+     SDL_Delay(1000);
+
 
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
