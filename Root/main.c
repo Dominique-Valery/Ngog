@@ -32,30 +32,27 @@ int main(int argc, char *argv[]){
      bool continuer = true;
      SDL_FRect cursor;
      int height = zone.h, weight = zone.w;
-     int p_w, p_h;
+     int p_w = zone.w, p_h = zone.h;
      double percent1 = 1, percent2 = 1, taux = 1;
 
      while (continuer == true){
 
-         if (zone.h != height || zone.x != weight){
+         if (zone.h != height || zone.w != weight){
 
               p_w = weight;
               p_h = height;
 
               if (zone.h <= zone.w){
-                   weight = zone.h;
-                   height = zone.w;
-              }
-              else {
                    weight = zone.w;
                    height = zone.h;
+                   SDL_SetWindowSize(fenetre, weight, height);
               }
-              percent1 = (double)p_w/weight;
-              percent2 = (double)p_h/height;
+              percent1 = (double)weight/p_w;
+              percent2 = (double)height/p_h;
               if (percent1 < percent2){
                    taux = percent1;
               }
-              else if (percent1 > percent2){
+              else {
                    taux = percent2;
               }
               
@@ -79,7 +76,7 @@ int main(int argc, char *argv[]){
                     cursor.w = 25;
                     cursor.h = 25;
 
-                    if (evenement.button.x >= 0 && evenement.button.y >= zone.h - 279 && evenement.button.x <= 190 && evenement.button.y <= zone.h - 199){
+                    if (evenement.button.x >= button.x && evenement.button.y >= button.y && evenement.button.x <= button.x + button.w && evenement.button.y <= button.y + button.h){
                          continuer = false;
                     }
 
@@ -93,7 +90,7 @@ int main(int argc, char *argv[]){
           SDL_RenderFillRect(rendu, &cursor);
           SDL_RenderPresent(rendu);
           SDL_GetDisplayUsableBounds(ecran, &zone);
-          SDL_Delay(0);
+          SDL_Delay(2.777778);
      }
 
      SDL_Delay(1000);
