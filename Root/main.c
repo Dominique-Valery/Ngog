@@ -31,17 +31,44 @@ int main(int argc, char *argv[]){
      SDL_Event evenement;
      bool continuer = true;
      SDL_FRect cursor;
+     int height = zone.h, weight = zone.w;
+     int p_w, p_h;
+     double percent1 = 1, percent2 = 1, taux = 1;
 
      while (continuer == true){
+
+         if (zone.h != height || zone.x != weight){
+
+              p_w = weight;
+              p_h = height;
+
+              if (zone.h <= zone.w){
+                   weight = zone.h;
+                   height = zone.w;
+              }
+              else {
+                   weight = zone.w;
+                   height = zone.h;
+              }
+              percent1 = (double)p_w/weight;
+              percent2 = (double)p_h/height;
+              if (percent1 < percent2){
+                   taux = percent1;
+              }
+              else if (percent1 > percent2){
+                   taux = percent2;
+              }
+              
+         }
 
          SDL_SetRenderDrawColor(rendu, 8, 78, 180, 190);
          SDL_RenderClear(rendu);
 
 
          SDL_SetRenderDrawColor(rendu, 180, 180, 200, 255);
-         SDL_RenderLine(rendu, 0, 0, zone.w, zone.h);
+         SDL_RenderLine(rendu, 0, 0, weight, height);
 
-         SDL_FRect button = {0, zone.h - 279, 190, 80};
+         SDL_FRect button = {0, height - (279 * taux), 190 * taux, 80 * taux};
          SDL_SetRenderDrawColor(rendu, 250, 255, 200, 200);
          SDL_RenderFillRect(rendu, &button);
 
@@ -65,6 +92,7 @@ int main(int argc, char *argv[]){
           SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
           SDL_RenderFillRect(rendu, &cursor);
           SDL_RenderPresent(rendu);
+          SDL_GetDisplayUsableBounds(ecran, &zone);
           SDL_Delay(0);
      }
 
