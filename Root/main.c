@@ -55,9 +55,12 @@ int main(int argc, char *argv[]){
                     SDL_RenderFillRect(rendu, &cursor);
 
                }
+               if (evenement.type == SDL_EVENT_QUIT){
+                    continuer = false;
+               }
           }
           SDL_RenderPresent(rendu);
-          SDL_Delay(800);
+          SDL_Delay(10);
      }
 
 
