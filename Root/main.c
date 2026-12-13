@@ -51,16 +51,19 @@ int main(int argc, char *argv[]){
                     cursor.y = evenement.button.y - 10;
                     cursor.w = 25;
                     cursor.h = 25;
-                    SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
-                    SDL_RenderFillRect(rendu, &cursor);
 
                }
                if (evenement.type == SDL_EVENT_QUIT){
                     continuer = false;
                }
+               if (evenement.button.x >= 0 && evenement.button.y >= zone.h - 279 && evenement.button.x <= 190 && evenement.button.y <= zone.h - 199){
+                    continuer = false;
+               }
           }
+          SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
+          SDL_RenderFillRect(rendu, &cursor);
           SDL_RenderPresent(rendu);
-          SDL_Delay(10);
+          SDL_Delay(0);
      }
 
 
