@@ -38,17 +38,12 @@ int main(int argc, char *argv[]){
      while (continuer == true){
 
          if (zone.h != height || zone.w != weight){
-
-              p_w = weight;
-              p_h = height;
-
-              if (zone.h <= zone.w){
-                   weight = zone.w;
-                   height = zone.h;
-                   SDL_SetWindowSize(fenetre, weight, height);
-              }
+              weight = zone.w;
+              height = zone.h;
+              SDL_SetWindowSize(fenetre, weight, height);
               percent1 = (double)weight/p_w;
               percent2 = (double)height/p_h;
+
               if (percent1 < percent2){
                    taux = percent1;
               }
@@ -90,7 +85,7 @@ int main(int argc, char *argv[]){
           SDL_RenderFillRect(rendu, &cursor);
           SDL_RenderPresent(rendu);
           SDL_GetDisplayUsableBounds(ecran, &zone);
-          SDL_Delay(2.777778);
+          SDL_Delay(3);
      }
 
      SDL_Delay(1000);
