@@ -34,6 +34,8 @@ int main(int argc, char *argv[]){
      int height = zone.h, weight = zone.w;
      int p_w = zone.w, p_h = zone.h;
      double percent1 = 1, percent2 = 1, taux = 1;
+     cursor.w = 25;
+     cursor.h = 25;
 
      while (continuer == true){
 
@@ -68,9 +70,8 @@ int main(int argc, char *argv[]){
                if (evenement.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                     cursor.x = evenement.button.x - 10;
                     cursor.y = evenement.button.y - 10;
-                    cursor.w = 25;
-                    cursor.h = 25;
-
+                    SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
+                    SDL_RenderFillRect(rendu, &cursor);
                     if (evenement.button.x >= button.x && evenement.button.y >= button.y && evenement.button.x <= button.x + button.w && evenement.button.y <= button.y + button.h){
                          continuer = false;
                     }
@@ -79,13 +80,12 @@ int main(int argc, char *argv[]){
                if (evenement.type == SDL_EVENT_QUIT){
                     continuer = false;
                }
-               
+
           }
-          SDL_SetRenderDrawColor(rendu, 255, 68, 80, 190);
-          SDL_RenderFillRect(rendu, &cursor);
+
           SDL_RenderPresent(rendu);
           SDL_GetDisplayUsableBounds(ecran, &zone);
-          SDL_Delay(3);
+          SDL_Delay(60);
      }
 
      SDL_Delay(1000);
