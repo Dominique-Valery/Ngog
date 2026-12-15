@@ -17,9 +17,12 @@ typedef struct {
 }DataSet;
 
 void setlist(Liste *list, int lines, int columns){
-     list.lines = lines;
-     lines.columns = columns;
-     list.X = malloc((lines * columns) * sizeof(double));
+     list->lines = lines;
+     list->columns = columns;
+     list->X = malloc((lines * columns) * sizeof(double));
 }
 
-DataSet jampoints(double noise, int n_class, int 
+DataSet jampoints(double noise, int n_class, int n_x, int number){
+     Dataset liste;
+     setlist(&liste.X, n_x, number
+}
