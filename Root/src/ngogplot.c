@@ -18,7 +18,7 @@ typedef struct {
      Liste Y;
 }Dataset;
 
-bool jampointscreen(Dataset donnees, int n_class, char *title
+bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
           SLD_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
@@ -29,37 +29,21 @@ bool jampointscreen(Dataset donnees, int n_class, char *title
      SDL_GetDisplayUsableBounds(ecran, &screen);
      SDL_Window *fenetre = SDL_CreateWindow(title, screen.w, screen.h, SDL_WINDOW_RESIZABLE);
      if (fenetre == NULL){
-          SLD_Log("Error", SDL_GetError());
+          SLD_Log("Error : %s\n", SDL_GetError());
           return false;
      }
      SDL_Renderer *rendu = SDL_CreateRenderer(fenetre, NULL);
      if (rendu == NULL){
-          SDL_Log("Error", SDL_GetError());
+          SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int p_w = screen.w, p_h = screen.h;
      int height = screen.h, widht = screen.w;
-     double percent1 = 1, percent2 = 1, taux = 1;
      SDL_SetRenderLogicalPresentation(rendu, screen.w, screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
      bool continuer = true;
-     while (bool == true){
-         if (screen.h != height || screen.w != widht){
-              widht = screen.w;
-              height = screen.h;
-              SDL_SetWindowSize(fenetre, widht, height);
-              percent1 = (double)widht/p_w;
-              percent2 = (double)height/p_h;
-
-              if (percent1 < percent2){
-                   taux = percent1;
-              }
-              else {
-                   taux = percent2;
-              }
-          }
+     while (continuer == true){
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-          SDL_RenderLine(rendu, 30, height - 30, widht - 10, height - 30);
-          SDL_RenderLine(rendu, 30, height + 10, 30, height - 30);
+          SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
+          SDL_RenderLine(rendu, 30, 10, 30, screen.h - 30);
           int pas;
           if (grillage == true){
                pas = 10;
@@ -67,7 +51,11 @@ bool jampointscreen(Dataset donnees, int n_class, char *title
           else {
                pas = 40;
           }
-          for (i int 
+          for (int i = 0; i < (screen.h / pas); i++){
+               int n = screen.w / pas;
+               int p_real = (double)(screen.w / pas);
+               SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
+               
 
 void setlist(Liste *list, int lines, int columns){
      list->lines = lines;
