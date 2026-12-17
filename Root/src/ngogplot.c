@@ -29,7 +29,7 @@ bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
      SDL_GetDisplayUsableBounds(ecran, &screen);
      SDL_Window *fenetre = SDL_CreateWindow(title, screen.w, screen.h, SDL_WINDOW_RESIZABLE);
      if (fenetre == NULL){
-          SLD_Log("Error : %s\n", SDL_GetError());
+          SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
      SDL_Renderer *rendu = SDL_CreateRenderer(fenetre, NULL);
@@ -37,7 +37,6 @@ bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int height = screen.h, widht = screen.w;
      SDL_SetRenderLogicalPresentation(rendu, screen.w, screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
@@ -55,12 +54,12 @@ bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
           }
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
           int i;
-          for (i = 0; 30 + i * pas <= (screen.h - 10); i++){
-               int x = 30 + i * p;
+          for (i = 0; 30 + i * pas <= (screen.w - 10); i++){
+               int x = 30 + i * pas;
                SDL_RenderLine(rendu, x, 10, x, screen.h - 30);
           }
-          for (i = 0; screen.h - 30 - i * p >= 10; i++){
-               int y = screen.h - 30 - i * p;
+          for (i = 0; screen.h - 30 - i * pas >= 10; i++){
+               int y = screen.h - 30 - i * pas;
                SDL_RenderLine(rendu, 30, y, screen.w - 10, y);
           }
           
