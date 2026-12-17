@@ -185,7 +185,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                for (int j = 0; j < donnees.X.lines - 1; j++){
                     sx = 30 + (donnees.X.X[j * donnees.X.columns + i] - min_X) * scale_x;
                     sy = (screen.h - 30) - (donnees.X.X[(j + 1) * donnees.X.columns + i] - min_Y) * scale_y;
-                    getcolor(int(donnees.X.Y[i], n_class, &r, &g, &b);
+                    getcolor(int(donnees.X.Y[i]), n_class, &r, &g, &b);
                     SDL_SetRenderDrawColor(rendu, r, g, b, 255);
                     DrawFilledCircle(rendu, sx, sy, 8);
                }
