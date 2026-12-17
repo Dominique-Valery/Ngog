@@ -18,10 +18,67 @@ typedef struct {
      Liste Y;
 }Dataset;
 
+void DrawFilledCircle(SDL_Renderer *renderer, int a, int b, int r){
+     for (int y = -r; y <= r; y++){
+          for (int x = -r; x <= r; x++){
+               if ((x*x + y*y) <= r*r){
+                    SDL_RenderPoint(renderer, a + x, b + y);
+               }
+          }
+     }
+}
+
+void getcolor(int classe, int n_class, Uint8 *r, Uint8 *g, Uint8 *b){
+     float hue = (360.0f * classe) / n_class;
+     float s = 0.8f;
+     float v = 0.9f;
+
+     float c = v * s;
+     float x = c * (1 - fabsf(fmodf(hue / 60.0f, 2) - 1));
+     float m = v - c;
+
+     float rf, gf, bf;
+
+     if (hue < 60){
+          rf = c;
+          gf = x;
+          bf = 0;
+     }
+     else if (hue < 120){
+          rf = x;
+          gf = c;
+          bf = 0;
+     }
+     else if (hue < 180){
+          rf = 0;
+          gf = c;
+          bf = x;
+     }
+     else if (hue < 240){
+          rf = 0;
+          gf = x;
+          bf = c;
+     }
+     else if (hue < 300){
+          rf = x;
+          gf = 0;
+          bf = c;
+     }
+     else {
+          rf = c;
+          gf = 0;
+          bf = x;
+     }
+
+     *r = (Uint8)((rf + m) * 255);
+     *g = (Uint8)((gf + m) * 255);
+     *b = (Uint8)((bf + m) * 255);
+}
+
 bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
-          SLD_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
+          SDL_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
           return false;
      }
      SDL_DisplayID ecran = SDL_GetPrimaryDisplay();
@@ -43,32 +100,27 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
 
      double min_X = donnees.X.X[0], max_X = min_X;
      double min_Y = donnees.X.X[donnees.X.columns], max_Y = min_Y;
-     for (int a = 0; a < donnees.X.lines; a++){
-          if (a == 0){
-               for (int b = 0; b < donnees.X.columns; b++){
-                    if (donnees.X.X[b] > max_X){
-                         max_X = donnees.X.X[b];
-                    }
-                    else if (donnees.X.X[b] < min_X){
-                         min_X = donnees.X.X[b];
-                    }
-               }
+     for (int a = 0; a < donnees.X.columns; a++){
+          if (donnees.X.X[a] > max_X){
+               max_X = donnees.X.X[a];
           }
-          else {
-               for (int b = 0; b < donnees.X.columns; b++){
-                    if (donnees.X.X[donnees.X.columns + b] > max_X){
-                         max_Y = donnees.X.X[donnees.X.columns + b];
-                    }
-                    else if (donnees.X.X[donnees.X.columns + b] < min_X){
-                         min_Y = donnees.X.X[donnees.X.columns + b];
-                    }
-               }
+          else if (donnees.X.X[a] < min_X){
+               min_X = donnees.X.X[a];
           }
+
+          if (donnees.X.X[donnees.X.columns + a] > max_X){
+               max_Y = donnees.X.X[donnees.X.columns + a];
+          }
+          else if (donnees.X.X[donnees.X.columns + a] < min_X){
+               min_Y = donnees.X.X[donnees.X.columns + a];
+          }
+
      }
      double scale_x = (screen.w - 40) / (max_X - min_X);
-     double scale_Y = (screen.h - 40) / (max_Y - min_Y);
+     double scale_y = (screen.h - 40) / (max_Y - min_Y);
 
      int sx, sy;
+     Uint8 r, g, b;
 
      while (continuer == true){
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
@@ -95,8 +147,11 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
                for (int j = 0; j < donnees.X.lines - 1; j++){
                     sx = 30 + (donnees.X.X[j * donnees.X.columns + i] - min_X) * scale_x;
                     sy = (screen.h - 30) - (donnees.X.X[(j + 1) * donnees.X.columns + i] - min_Y) * scale_y;
-                    if (donnees.Y.X[i] == 
-
+                    getcolor(int(donnees.X.Y[i], n_class, &r, &g, &b);
+                    SDL_SetRenderDrawColor(rendu, r, g, b, 255);
+                    DrawFilledCircle(rendu, sx, sy, 8);
+               }
+          }
 
 void setlist(Liste *list, int lines, int columns){
      list->lines = lines;
