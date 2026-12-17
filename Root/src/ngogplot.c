@@ -18,7 +18,7 @@ typedef struct {
      Liste Y;
 }Dataset;
 
-bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
+bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
           SLD_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
