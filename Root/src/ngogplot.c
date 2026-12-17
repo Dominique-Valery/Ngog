@@ -40,7 +40,36 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
      SDL_SetRenderLogicalPresentation(rendu, screen.w, screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
-     
+
+     double min_X = donnees.X.X[0], max_X = min_X;
+     double min_Y = donnees.X.X[donnees.X.columns], max_Y = min_Y;
+     for (int a = 0; a < donnees.X.lines; a++){
+          if (a == 0){
+               for (int b = 0; b < donnees.X.columns; b++){
+                    if (donnees.X.X[b] > max_X){
+                         max_X = donnees.X.X[b];
+                    }
+                    else if (donnees.X.X[b] < min_X){
+                         min_X = donnees.X.X[b];
+                    }
+               }
+          }
+          else {
+               for (int b = 0; b < donnees.X.columns; b++){
+                    if (donnees.X.X[donnees.X.columns + b] > max_X){
+                         max_Y = donnees.X.X[donnees.X.columns + b];
+                    }
+                    else if (donnees.X.X[donnees.X.columns + b] < min_X){
+                         min_Y = donnees.X.X[donnees.X.columns + b];
+                    }
+               }
+          }
+     }
+     double scale_x = (screen.w - 40) / (max_X - min_X);
+     double scale_Y = (screen.h - 40) / (max_Y - min_Y);
+
+     int sx, sy;
+
      while (continuer == true){
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
@@ -62,7 +91,11 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
                int y = screen.h - 30 - i * pas;
                SDL_RenderLine(rendu, 30, y, screen.w - 10, y);
           }
-          
+          for (i = 0; i < donnees.X.columns; i++){
+               for (int j = 0; j < donnees.X.lines - 1; j++){
+                    sx = 30 + (donnees.X.X[j * donnees.X.columns + i] - min_X) * scale_x;
+                    sy = (screen.h - 30) - (donnees.X.X[(j + 1) * donnees.X.columns + i] - min_Y) * scale_y;
+                    if (donnees.Y.X[i] == 
 
 
 void setlist(Liste *list, int lines, int columns){
