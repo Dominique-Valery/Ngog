@@ -22,7 +22,8 @@ void SaveRenderer(SDL_Renderer *renderer, Uint8 *file){
      SDL_Surface *surface = SDL_RenderReadPixels(renderer, NULL);
      if (surface != NULL){
           if (!SDL_SaveBMP(surface, file)){
-               SDL_Log("Erreur de sauvegarde image", SDL_GetError());
+               SDL_Log("Erreur de sauvegarde image : %s\n", SDL_GetError());
+               SDL_DestroySurface(surface);
                exit(1);
           }
           else {
@@ -142,23 +143,23 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                     size_t size = strlen(title) + 5;
                     Uint8 *filename = malloc(size);
                     if (filename != NULL){
-                          snprintf(filename, size, "%s.bpm", title);
+                          snprintf(filename, size, "%s.bmp", title);
                           SaveRenderer(rendu, filename);
                           free(filename);
                     }
                }
           }
           while (SDL_PollEvent(&event)){
-               if (even.type == SDL_EVENT_QUIT){
+               if (event.type == SDL_EVENT_QUIT){
                     continuer = false;
                }
-               else if (even.type == SDL_EVENT_KEY_DOWN){
-                    if (even.type.key == SDLK_ESCAPE){
+               else if (event.type == SDL_EVENT_KEY_DOWN){
+                    if (event.type.key == SDLK_ESCAPE){
                          continuer = false;
                     }
                }
           }
-          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255)
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_Clear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
