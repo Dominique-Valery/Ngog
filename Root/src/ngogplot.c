@@ -18,6 +18,18 @@ typedef struct {
      Liste Y;
 }Dataset;
 
+void SaveRenderer(SDL_Renderer *renderer, Uint8 *file){
+     SDL_Surface *surface = SDL_RenderReadPixels(renderer, NULL);
+     if (surface != NULL){
+          if (!SDL_SaveBMP(surface, file)){
+               SDL_Log("Erreur de sauvegarde image", SDL_GetError());
+               exit(1);
+          }
+          else {
+               SDL_DestroySurface(surface);
+          }
+     }
+}
 void DrawFilledCircle(SDL_Renderer *renderer, int a, int b, int r){
      for (int y = -r; y <= r; y++){
           for (int x = -r; x <= r; x++){
@@ -75,12 +87,13 @@ void getcolor(int classe, int n_class, Uint8 *r, Uint8 *g, Uint8 *b){
      *b = (Uint8)((bf + m) * 255);
 }
 
-bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
+bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool *save)
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
           SDL_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
           return false;
      }
+     bool e_save = (save != NULL) ? *save : false;
      SDL_DisplayID ecran = SDL_GetPrimaryDisplay();
      SDL_Rect screen;
      SDL_GetDisplayUsableBounds(ecran, &screen);
@@ -119,10 +132,34 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
      double scale_x = (screen.w - 40) / (max_X - min_X);
      double scale_y = (screen.h - 40) / (max_Y - min_Y);
 
-     int sx, sy;
+     int sx, sy, z = 0;
      Uint8 r, g, b;
 
      while (continuer == true){
+          SDL_Event event;
+          if (z == 1){
+               if (e_save == true){
+                    size_t size = strlen(title) + 5;
+                    Uint8 *filename = malloc(size);
+                    if (filename != NULL){
+                          snprintf(filename, size, "%s.bpm", title);
+                          SaveRenderer(rendu, filename);
+                          free(filename);
+                    }
+               }
+          }
+          while (SDL_PollEvent(&event)){
+               if (even.type == SDL_EVENT_QUIT){
+                    continuer = false;
+               }
+               else if (even.type == SDL_EVENT_KEY_DOWN){
+                    if (even.type.key == SDLK_ESCAPE){
+                         continuer = false;
+                    }
+               }
+          }
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255)
+          SDL_Clear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
           SDL_RenderLine(rendu, 30, 10, 30, screen.h - 30);
@@ -152,6 +189,12 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage
                     DrawFilledCircle(rendu, sx, sy, 8);
                }
           }
+
+          SDL_RenderPresent(rendu);
+          SDL_Delay(17);
+          z ++;
+     }
+}
 
 void setlist(Liste *list, int lines, int columns){
      list->lines = lines;
