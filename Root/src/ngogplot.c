@@ -40,6 +40,8 @@ bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
      int height = screen.h, widht = screen.w;
      SDL_SetRenderLogicalPresentation(rendu, screen.w, screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
      bool continuer = true;
+     SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
+     
      while (continuer == true){
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
@@ -51,11 +53,18 @@ bool jampointscreen(Dataset donnees, int n_class, char *title, bool grillage
           else {
                pas = 40;
           }
-          for (int i = 0; i < (screen.h / pas); i++){
-               int n = screen.w / pas;
-               int p_real = (double)(screen.w / pas);
-               SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
-               
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
+          int i;
+          for (i = 0; 30 + i * pas <= (screen.h - 10); i++){
+               int x = 30 + i * p;
+               SDL_RenderLine(rendu, x, 10, x, screen.h - 30);
+          }
+          for (i = 0; screen.h - 30 - i * p >= 10; i++){
+               int y = screen.h - 30 - i * p;
+               SDL_RenderLine(rendu, 30, y, screen.w - 10, y);
+          }
+          
+
 
 void setlist(Liste *list, int lines, int columns){
      list->lines = lines;
