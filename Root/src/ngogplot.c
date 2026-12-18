@@ -109,7 +109,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     SDL_SetRenderLogicalPresentation(rendu, screen.w, screen.h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+     int d_w = screen.w, d_h = screen.h, W, H;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
@@ -129,11 +129,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
           else if (donnees.X.X[donnees.X.columns + a] < min_Y){
                min_Y = donnees.X.X[donnees.X.columns + a];
           }
-
      }
-     double scale_x = (screen.w - 40) / (max_X - min_X);
-     double scale_y = (screen.h - 40) / (max_Y - min_Y);
-
      int sx, sy, z = 0;
      Uint8 r, g, b;
 
@@ -149,11 +145,23 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                     }
                }
           }
+
+          SDL_GetDisplayUsableBounds(ecran, &screen);
+          if (screen.w != d_w || screen.h != d_h){
+               SDL_SetWindowSize(fenetre, screen.w, screen.h);
+               d_w = screen.w;
+               d_h = screen.h;
+          }
+          SDL_GetWindowSizeInPixels(fenetre, &W, &H);
+
+          double scale_x = (W - 40) / (max_X - min_X);
+          double scale_y = (H - 40) / (max_Y - min_Y);
+          
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           SDL_RenderClear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-          SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
-          SDL_RenderLine(rendu, 30, 10, 30, screen.h - 30);
+          SDL_RenderLine(rendu, 30, H - 30, W - 10, H - 30);
+          SDL_RenderLine(rendu, 30, 10, 30, H - 30);
           int pas;
           if (grillage == true){
                pas = 10;
@@ -163,13 +171,13 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
           }
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
           int i;
-          for (i = 0; 30 + i * pas <= (screen.w - 10); i++){
+          for (i = 0; 30 + i * pas <= (W - 10); i++){
                int x = 30 + i * pas;
-               SDL_RenderLine(rendu, x, 10, x, screen.h - 30);
+               SDL_RenderLine(rendu, x, 10, x, H - 30);
           }
-          for (i = 0; screen.h - 30 - i * pas >= 10; i++){
-               int y = screen.h - 30 - i * pas;
-               SDL_RenderLine(rendu, 30, y, screen.w - 10, y);
+          for (i = 0; H - 30 - i * pas >= 10; i++){
+               int y = H - 30 - i * pas;
+               SDL_RenderLine(rendu, 30, y, W - 10, y);
           }
           for (i = 0; i < donnees.X.columns; i++){
                sx = 30 + (donnees.X.X[i] - min_X) * scale_x;
