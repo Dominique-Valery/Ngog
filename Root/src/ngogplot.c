@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <string.h>
 
 
 typedef struct {
@@ -18,7 +19,7 @@ typedef struct {
      Liste Y;
 }Dataset;
 
-void SaveRenderer(SDL_Renderer *renderer, Uint8 *file){
+void SaveRenderer(SDL_Renderer *renderer, const char *file){
      SDL_Surface *surface = SDL_RenderReadPixels(renderer, NULL);
      if (surface != NULL){
           if (!SDL_SaveBMP(surface, file)){
@@ -88,7 +89,7 @@ void getcolor(int classe, int n_class, Uint8 *r, Uint8 *g, Uint8 *b){
      *b = (Uint8)((bf + m) * 255);
 }
 
-bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool *save)
+bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool *save){
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
           SDL_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
@@ -122,10 +123,10 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                min_X = donnees.X.X[a];
           }
 
-          if (donnees.X.X[donnees.X.columns + a] > max_X){
+          if (donnees.X.X[donnees.X.columns + a] > max_Y){
                max_Y = donnees.X.X[donnees.X.columns + a];
           }
-          else if (donnees.X.X[donnees.X.columns + a] < min_X){
+          else if (donnees.X.X[donnees.X.columns + a] < min_Y){
                min_Y = donnees.X.X[donnees.X.columns + a];
           }
 
@@ -138,17 +139,6 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
 
      while (continuer == true){
           SDL_Event event;
-          if (z == 1){
-               if (e_save == true){
-                    size_t size = strlen(title) + 5;
-                    Uint8 *filename = malloc(size);
-                    if (filename != NULL){
-                          snprintf(filename, size, "%s.bmp", title);
-                          SaveRenderer(rendu, filename);
-                          free(filename);
-                    }
-               }
-          }
           while (SDL_PollEvent(&event)){
                if (event.type == SDL_EVENT_QUIT){
                     continuer = false;
@@ -159,8 +149,8 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                     }
                }
           }
-          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-          SDL_Clear(rendu);
+          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+          SDL_RenderClear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderLine(rendu, 30, screen.h - 30, screen.w - 10, screen.h - 30);
           SDL_RenderLine(rendu, 30, 10, 30, screen.h - 30);
@@ -182,16 +172,24 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                SDL_RenderLine(rendu, 30, y, screen.w - 10, y);
           }
           for (i = 0; i < donnees.X.columns; i++){
-               for (int j = 0; j < donnees.X.lines - 1; j++){
-                    sx = 30 + (donnees.X.X[j * donnees.X.columns + i] - min_X) * scale_x;
-                    sy = (screen.h - 30) - (donnees.X.X[(j + 1) * donnees.X.columns + i] - min_Y) * scale_y;
-                    getcolor(int(donnees.X.Y[i]), n_class, &r, &g, &b);
-                    SDL_SetRenderDrawColor(rendu, r, g, b, 255);
-                    DrawFilledCircle(rendu, sx, sy, 8);
+               sx = 30 + (donnees.X.X[i] - min_X) * scale_x;
+               sy = (screen.h - 30) - (donnees.X.X[donnees.X.columns + i] - min_Y) * scale_y;
+               getcolor((int)donnees.Y.X[i], n_class, &r, &g, &b);
+               SDL_SetRenderDrawColor(rendu, r, g, b, 255);
+               DrawFilledCircle(rendu, sx, sy, 8);
+          }
+          SDL_RenderPresent(rendu);
+          if (z == 0){
+               if (e_save == true){
+                    size_t size = strlen(title) + 5;
+                    Uint8 *filename = malloc(size);
+                    if (filename != NULL){
+                          snprintf(filename, size, "%s.bmp", title);
+                          SaveRenderer(rendu, filename);
+                          free(filename);
+                    }
                }
           }
-
-          SDL_RenderPresent(rendu);
           SDL_Delay(17);
           z ++;
      }
