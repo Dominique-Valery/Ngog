@@ -227,6 +227,6 @@ int main(int argc, char *argv[]){
           d.X.X[6 + j] = ys[j];
           d.Y.X[j] = j / 3;       // 0, 0, 0, 1, 1, 1
      }
-     printpoints(d, 2, "Test", true, &(bool){true});
+     printpoints(d, 2, "Yessss", false, &(bool){true});
      return 0;
 }
