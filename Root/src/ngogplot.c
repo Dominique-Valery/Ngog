@@ -144,7 +144,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                     continuer = false;
                }
                else if (event.type == SDL_EVENT_KEY_DOWN){
-                    if (event.type.key == SDLK_ESCAPE){
+                    if (event.key.key == SDLK_ESCAPE){
                          continuer = false;
                     }
                }
@@ -178,11 +178,10 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                SDL_SetRenderDrawColor(rendu, r, g, b, 255);
                DrawFilledCircle(rendu, sx, sy, 8);
           }
-          SDL_RenderPresent(rendu);
           if (z == 0){
                if (e_save == true){
                     size_t size = strlen(title) + 5;
-                    Uint8 *filename = malloc(size);
+                    char *filename = malloc(size);
                     if (filename != NULL){
                           snprintf(filename, size, "%s.bmp", title);
                           SaveRenderer(rendu, filename);
@@ -190,9 +189,15 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
                     }
                }
           }
+          SDL_RenderPresent(rendu);
           SDL_Delay(17);
           z ++;
      }
+
+     SDL_DestroyRenderer(rendu);
+     SDL_DestroyWindow(fenetre);
+     SDL_Quit();
+     return true;
 }
 
 void setlist(Liste *list, int lines, int columns){
@@ -209,4 +214,19 @@ Dataset jampoints(double noise, int n_class, int n_x, int number, bool draw){
      setlist(&liste.X, n_x, number);
      setlist(&liste.Y, 1, number);
      double d_min = 1 / (noise * sqrt(number));
+}
+
+int main(int argc, char *argv[]){
+     Dataset d;
+     setlist(&d.X, 2, 6);     // 2 coordonnées, 6 points
+     setlist(&d.Y, 1, 6);     // 1 étiquette par point
+     double xs[6] = {1, 2, 1.5, 6, 7, 6.5};
+     double ys[6] = {1, 1.5, 2, 6, 6.5, 7};
+     for (int j = 0; j < 6; j++){
+          d.X.X[j] = xs[j];
+          d.X.X[6 + j] = ys[j];
+          d.Y.X[j] = j / 3;       // 0, 0, 0, 1, 1, 1
+     }
+     printpoints(d, 2, "Test", true, &(bool){true});
+     return 0;
 }
