@@ -52,8 +52,17 @@ void DrawFilledCircle(SDL_Renderer *renderer, int a, int b, int r){
      }
 }
 
-void getcolor(int classe, int n_class, Uint8 *r, Uint8 *g, Uint8 *b){
-     float hue = (360.0f * classe) / n_class;
+void getcolor(int classe, Uint8 *r, Uint8 *g, Uint8 *b){
+
+     static const Uint8 palette[30] = {31, 119, 180, 255, 127, 14, 44, 160, 44, 214, 39, 40, 148, 103, 189, 140, 86, 75, 227, 119, 194, 127, 127, 127, 188, 189, 34, 23, 190, 207};
+
+     if (classe < 10){
+          *r = palette[classe * 3 + 0];
+          *g = palette[classe * 3 + 1];
+          *r = palette[classe * 3 + 2];
+          return;
+     }
+     float hue = fmod(classe * 137.508f, 360.0f);
      float s = 0.8f;
      float v = 0.9f;
 
@@ -99,7 +108,7 @@ void getcolor(int classe, int n_class, Uint8 *r, Uint8 *g, Uint8 *b){
      *b = (Uint8)((bf + m) * 255);
 }
 
-bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool *save){
+bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
      bool result = SDL_Init(SDL_INIT_VIDEO);
      if (result == false){
           SDL_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
@@ -192,7 +201,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
           for (i = 0; i < donnees.X.columns; i++){
                sx = 30 + (donnees.X.X[i] - min_X) * scale_x;
                sy = (H - 30) - (donnees.X.X[donnees.X.columns + i] - min_Y) * scale_y;
-               getcolor((int)donnees.Y.X[i], n_class, &r, &g, &b);
+               getcolor((int)donnees.Y.X[i], &r, &g, &b);
                SDL_SetRenderDrawColor(rendu, r, g, b, 255);
                DrawFilledCircle(rendu, sx, sy, 8);
           }
@@ -231,7 +240,7 @@ Dataset jampoints(double noise, int n_class, int n_x, int number){
      Dataset liste;
      setlist(&liste.X, n_x, number);
      setlist(&liste.Y, 1, number);
-     double d_min = 1 / (noise * sqrt(number));
+     double d_min = 1 / (noise * sqrt(n_class));
      double R = d_min / (2 * sin(M_PI / n_class));
      double sigma = 1 / (4 * sqrt(n_class));
 
@@ -255,7 +264,9 @@ Dataset jampoints(double noise, int n_class, int n_x, int number){
 
 int main(int argc, char *argv[]){
      srand((unsigned int)time(NULL));
-     Dataset d = jampoints(0.01, 2, 2, 100);
-     printpoints(d, 2, "Jam", true, &(bool){false});
+     Dataset d = jampoints(5, 18, 2, 100000);
+     printpoints(d, "Jam", false, &(bool){false});
+     free(d.X.X);
+     free(d.Y.X);
      return 0;
 }
