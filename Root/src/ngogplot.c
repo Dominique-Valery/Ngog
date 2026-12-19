@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include <string.h>
+#include <time.h>
 
 
 typedef struct {
@@ -18,6 +19,15 @@ typedef struct {
      Liste X;
      Liste Y;
 }Dataset;
+
+double gauss(void){
+     double u1 = rando() + 0.5;
+     double u2 = rando() + 0.5;
+     if (u1 < 0.000001){
+          u1 = 0.000001;
+     }
+     return sqrt(-2.0 * log(u1)) * cos(2.0 * 3.14159265 * u2);
+}
 
 void SaveRenderer(SDL_Renderer *renderer, const char *file){
      SDL_Surface *surface = SDL_RenderReadPixels(renderer, NULL);
@@ -169,7 +179,7 @@ bool printpoints(Dataset donnees, int n_class, char *title, bool grillage, bool 
           else {
                pas = 40;
           }
-          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 100);
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 60);
           int i;
           for (i = 0; 30 + i * pas <= (W - 10); i++){
                int x = 30 + i * pas;
@@ -217,24 +227,35 @@ void setlist(Liste *list, int lines, int columns){
      }
 }
 
-Dataset jampoints(double noise, int n_class, int n_x, int number, bool draw){
+Dataset jampoints(double noise, int n_class, int n_x, int number){
      Dataset liste;
      setlist(&liste.X, n_x, number);
      setlist(&liste.Y, 1, number);
      double d_min = 1 / (noise * sqrt(number));
+     double R = d_min / (2 * sin(M_PI / n_class));
+     double sigma = 1 / (4 * sqrt(n_class));
+
+     double *centres = calloc((n_x * n_class), sizeof(double));
+     for (int c = 0; c < n_class; c++){
+          centres[c * n_x + 0] = R * cos(2 * M_PI * c / n_class);
+          centres[c * n_x + 1] = R * sin(2 * M_PI * c / n_class);
+     }
+
+     for (int j = 0; j < number; j++){
+          int classe = j % n_class;
+          for (int i = 0; i < n_x; i++){
+               double centre = centres[classe * n_x + i];
+               liste.X.X[i * number + j] = centre + sigma * gauss();
+               liste.Y.X[j] = classe;
+          }
+     }
+     free(centres);
+     return liste;
 }
 
 int main(int argc, char *argv[]){
-     Dataset d;
-     setlist(&d.X, 2, 6);     // 2 coordonnées, 6 points
-     setlist(&d.Y, 1, 6);     // 1 étiquette par point
-     double xs[6] = {1, 2, 1.5, 6, 7, 6.5};
-     double ys[6] = {1, 1.5, 2, 6, 6.5, 7};
-     for (int j = 0; j < 6; j++){
-          d.X.X[j] = xs[j];
-          d.X.X[6 + j] = ys[j];
-          d.Y.X[j] = j / 3;       // 0, 0, 0, 1, 1, 1
-     }
-     printpoints(d, 2, "Yessss", false, &(bool){true});
+     srand((unsigned int)time(NULL));
+     Dataset d = jampoints(0.01, 2, 2, 100);
+     printpoints(d, 2, "Jam", true, &(bool){false});
      return 0;
 }
