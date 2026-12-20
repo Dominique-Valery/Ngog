@@ -217,7 +217,7 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
                }
           }
           SDL_RenderPresent(rendu);
-          SDL_Delay(17);
+          SDL_Delay(6000);
           z ++;
      }
 
