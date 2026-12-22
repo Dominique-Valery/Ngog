@@ -20,6 +20,15 @@ typedef struct {
      Liste Y;
 }Dataset;
 
+typedef struct {
+     int columns;
+     double *x;
+     double *y;
+}Coords;
+
+typedef double (*Fonction1)(double);
+typedef double (*Fonction2)(void);
+
 double gauss(void){
      double u1 = rando() + 0.5;
      double u2 = rando() + 0.5;
@@ -73,7 +82,7 @@ void getcolor(int classe, Uint8 *r, Uint8 *g, Uint8 *b){
      float rf, gf, bf;
 
      if (hue < 60){
-          rf = c;
+          r1f = c;
           gf = x;
           bf = 0;
      }
@@ -215,10 +224,10 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
                           free(filename);
                     }
                }
+               z++;
           }
           SDL_RenderPresent(rendu);
           SDL_Delay(6000);
-          z ++;
      }
 
      SDL_DestroyRenderer(rendu);
@@ -262,7 +271,132 @@ Dataset jampoints(double noise, int n_class, int n_x, int number){
      return liste;
 }
 
+bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage){
+     bool result = SDL_Init(SDL_INIT_VIDEO);
+     if (result == false){
+          SDL_Log("Mauvaise initialisation de l'affichage : %s\n", SDL_GetError());
+          return false;
+     }
+     bool e_save = (save != NULL) ? *save : false;
+     SDL_DisplayID ecran = SDL_GetPrimaryDisplay();
+     SDL_Rect screen;
+     SDL_GetDisplayUsableBounds(ecran, &screen);
+     SDL_Window *fenetre = SDL_CreateWindow(title, screen.w, screen.h, SDL_WINDOW_RESIZABLE);
+     if (fenetre == NULL){
+          SDL_Log("Error : %s\n", SDL_GetError());
+          return false;
+     }
+     SDL_Renderer *rendu = SDL_CreateRenderer(fenetre, NULL);
+     if (rendu == NULL){
+          SDL_Log("Error : %s\n", SDL_GetError());
+          return false;
+     }
+     int d_w = screen.w, d_h = screen.h, W, H;
+     bool continuer = true;
+     SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
+
+     SDL_FPoint *coords = malloc(n * sizeof(SDL_FPoint));
+
+     double min_x = X[0], max_x = min_x;
+     double min_y = Y[0], max_y = min_y;
+
+     for (int i = 1; i < n; i++){
+          double a = X[i];
+          double b = Y[i];
+          if (min_x > a){
+               min_x = a;
+          }
+          else if (max_x < a){
+               max_x = a;
+          }
+          if (min_y > b){
+               min_y = b;
+          }
+          else if (max_y < b){
+               max_y = b;
+          }
+     }
+     int sx, sy, z = 0;
+     while (continuer = true){
+          SDL_Event event;
+          while (SDL_PollEvent(&event)){
+               if (event.type == SDL_EVENT_QUIT){
+                    continuer = false;
+               }
+               else if (event.type == SDL_EVENT_KEY_DOWN){
+                    if (event.key.key == SDLK_ESCAPE){
+                         continuer = false;
+                    }
+               }
+          }
+
+          SDL_GetDisplayUsableBounds(ecran, &screen);
+          if (screen.w != d_w || screen.h != d_h){
+               SDL_SetWindowSize(fenetre, screen.w, screen.h);
+               d_w = screen.w;
+               d_h = screen.h;
+          }
+          SDL_GetWindowSizeInPixels(fenetre, &W, &H);
+
+          double scale_x = (W - 40) / (max_x - min_x);
+          double scale_y = (H - 40) / (max_y - min_y);
+          
+          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
+          SDL_RenderClear(rendu);
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+          SDL_RenderLine(rendu, 30, H - 30, W - 10, H - 30);
+          SDL_RenderLine(rendu, 30, 10, 30, H - 30);
+          int pas;
+          if (grillage == true){
+               pas = 10;
+          }
+          else {
+               pas = 40;
+          }
+          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 60);
+          int i;
+          for (i = 0; 30 + i * pas <= (W - 10); i++){
+               int x = 30 + i * pas;
+               SDL_RenderLine(rendu, x, 10, x, H - 30);
+          }
+          for (i = 0; H - 30 - i * pas >= 10; i++){
+               int y = H - 30 - i * pas;
+               SDL_RenderLine(rendu, 30, y, W - 10, y);
+          }
+
+          for (int t = 0; t < n; t++){
+               coords[i].x = (float)(30 + (X[i] - min_x) * scale_x);
+               coords[i].y = (float)((H - 30) - (Y[i] - min_y) * scale_y);
+          }
+
+          SDL_SetRenderDrawColor(rendu, 50, 200, 30, 0);
+          SDL_RenderLines(rendu, coords, n);
+
+          if (z == 0){
+               if (e_save == true){
+                    size_t size = strlen(title) + 5;
+                    char *filename = malloc(size);
+                    if (filename != NULL){
+                          snprintf(filename, size, "%s.bmp", title);
+                          SaveRenderer(rendu, filename);
+                          free(filename);
+                    }
+               }
+               z++;
+          }
+          SDL_RenderPresent(rendu);
+          SDL_Drlay(16);
+     }
+
+     SDL_DestroyRenderer(rendu);
+     SDL_DestroyWindow(fenetre);
+     SDL_Quit();
+}
+
+
 int main(int argc, char *argv[]){
+     (void)argc;
+     (void)argv;
      srand((unsigned int)time(NULL));
      Dataset d = jampoints(5, 18, 2, 100000);
      printpoints(d, "Jam", false, &(bool){false});
