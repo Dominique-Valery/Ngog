@@ -342,9 +342,9 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           double scale_x = (W - 40) / (max_x - min_x);
           double scale_y = (H - 40) / (max_y - min_y);
           
-          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-          SDL_RenderClear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
+          SDL_RenderClear(rendu);
+          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           SDL_RenderLine(rendu, 30, H - 30, W - 10, H - 30);
           SDL_RenderLine(rendu, 30, 10, 30, H - 30);
           int pas;
@@ -354,7 +354,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           else {
                pas = 40;
           }
-          SDL_SetRenderDrawColor(rendu, 0, 0, 0, 60);
+          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
           for (i = 0; 30 + i * pas <= (W - 10); i++){
                int x = 30 + i * pas;
@@ -408,10 +408,18 @@ int main(int argc, char *argv[]){
      double *X = malloc(360 * sizeof(double));
      double *Y = malloc(360 * sizeof(double));
      for (int i = 0; i < 360; i++){
+          X[i] = i + 180;
+          Y[i] = (X[i]) * (X[i]);
+     }
+     plot(X, Y, 360, "First", &(bool){false}, true);
+     free(X);
+     free(Y);
+
+     for (int i = 0; i < 360; i++){
           X[i] = i * PI / 180;
           Y[i] = sin(X[i]);
      }
-     plot(X, Y, 360, "First", &(bool){false}, true);
+     plot(X, Y, 360, "Second", &(bool){false}, true);
      free(X);
      free(Y);
      return 0;
