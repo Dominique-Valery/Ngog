@@ -366,11 +366,11 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
 
           for (int t = 0; t < n; t++){
-               coords[t].x = (float)(30 + (X[i] - min_x) * scale_x);
-               coords[t].y = (float)((H - 30) - (Y[i] - min_y) * scale_y);
+               coords[t].x = (float)(30 + (X[t] - min_x) * scale_x);
+               coords[t].y = (float)((H - 30) - (Y[t] - min_y) * scale_y);
           }
 
-          SDL_SetRenderDrawColor(rendu, 50, 200, 30, 255);
+          SDL_SetRenderDrawColor(rendu, 255, 255, 0, 255);
           SDL_RenderLines(rendu, coords, n);
 
           if (z == 0){
