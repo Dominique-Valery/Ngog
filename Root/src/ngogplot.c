@@ -8,7 +8,7 @@
 #include <string.h>
 #include <time.h>
 
-#define PI 3.14
+#define PI 3.1415926535897932384626433832795028841971
 
 typedef struct {
      int lines;
@@ -20,12 +20,6 @@ typedef struct {
      Liste X;
      Liste Y;
 }Dataset;
-
-typedef struct {
-     int columns;
-     double *x;
-     double *y;
-}Coords;
 
 typedef double (*Fonction1)(double);
 typedef double (*Fonction2)(void);
@@ -317,7 +311,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                max_y = b;
           }
      }
-     int sx, sy, z = 0;
+     int z = 0;
      while (continuer == true){
           SDL_Event event;
           while (SDL_PollEvent(&event)){
@@ -396,6 +390,32 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
      return true;
 }
 
+bool plotf(Fonction1 f, int n_points, double x_min, double x_max, char *title, bool save, bool grillage){
+     double d = x_max - x_min;
+     double pas = d / n_points;
+
+     double *X = malloc(n_points * sizeof(double));
+     double *Y = malloc(n_points * sizeof(double));
+     for (int i = 0; i < n_points; i++){
+          X[i] = x_min + i * pas;
+          Y[i] = f(X[i]);
+     }
+
+    bool a = plot(X, Y, n_points, title, &save, grillage);
+    if (a == false){
+         printf("Graphics printing error");
+         return false;
+    }
+
+    free(X);
+    free(Y);
+
+    return true;
+}
+
+double polynome(double X){
+     return (-2.0 * (X * X)) + (3 * X) - 18;
+}
 
 int main(int argc, char *argv[]){
      (void)argc;
@@ -412,8 +432,6 @@ int main(int argc, char *argv[]){
           Y[i] = (X[i]) * (X[i]);
      }
      plot(X, Y, 360, "First", &(bool){false}, true);
-     free(X);
-     free(Y);
 
      for (int i = 0; i < 360; i++){
           X[i] = i * PI / 180;
@@ -422,5 +440,7 @@ int main(int argc, char *argv[]){
      plot(X, Y, 360, "Second", &(bool){false}, true);
      free(X);
      free(Y);
+
+     plotf(polynome, 400, 0, 600, "First", false, true);
      return 0;
 }
