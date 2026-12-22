@@ -8,7 +8,7 @@
 #include <string.h>
 #include <time.h>
 
-#define PI 3.14159265358979323846
+#define PI 3.14
 
 typedef struct {
      int lines;
@@ -366,8 +366,8 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
 
           for (int t = 0; t < n; t++){
-               coords[i].x = (float)(30 + (X[i] - min_x) * scale_x);
-               coords[i].y = (float)((H - 30) - (Y[i] - min_y) * scale_y);
+               coords[t].x = (float)(30 + (X[i] - min_x) * scale_x);
+               coords[t].y = (float)((H - 30) - (Y[i] - min_y) * scale_y);
           }
 
           SDL_SetRenderDrawColor(rendu, 50, 200, 30, 255);
@@ -392,6 +392,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
      SDL_Quit();
+     free(coords);
      return true;
 }
 
