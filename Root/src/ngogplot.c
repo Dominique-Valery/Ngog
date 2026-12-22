@@ -8,6 +8,7 @@
 #include <string.h>
 #include <time.h>
 
+#define PI 3.14159265358979323846
 
 typedef struct {
      int lines;
@@ -82,7 +83,7 @@ void getcolor(int classe, Uint8 *r, Uint8 *g, Uint8 *b){
      float rf, gf, bf;
 
      if (hue < 60){
-          r1f = c;
+          rf = c;
           gf = x;
           bf = 0;
      }
@@ -227,7 +228,7 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
                z++;
           }
           SDL_RenderPresent(rendu);
-          SDL_Delay(6000);
+          SDL_Delay(16);
      }
 
      SDL_DestroyRenderer(rendu);
@@ -317,7 +318,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
      }
      int sx, sy, z = 0;
-     while (continuer = true){
+     while (continuer == true){
           SDL_Event event;
           while (SDL_PollEvent(&event)){
                if (event.type == SDL_EVENT_QUIT){
@@ -369,7 +370,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                coords[i].y = (float)((H - 30) - (Y[i] - min_y) * scale_y);
           }
 
-          SDL_SetRenderDrawColor(rendu, 50, 200, 30, 0);
+          SDL_SetRenderDrawColor(rendu, 50, 200, 30, 255);
           SDL_RenderLines(rendu, coords, n);
 
           if (z == 0){
@@ -385,12 +386,13 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                z++;
           }
           SDL_RenderPresent(rendu);
-          SDL_Drlay(16);
+          SDL_Delay(16);
      }
 
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
      SDL_Quit();
+     return true;
 }
 
 
@@ -398,9 +400,18 @@ int main(int argc, char *argv[]){
      (void)argc;
      (void)argv;
      srand((unsigned int)time(NULL));
-     Dataset d = jampoints(5, 18, 2, 100000);
+     Dataset d = jampoints(5, 2, 2, 100);
      printpoints(d, "Jam", false, &(bool){false});
      free(d.X.X);
      free(d.Y.X);
+     double *X = malloc(360 * sizeof(double));
+     double *Y = malloc(360 * sizeof(double));
+     for (int i = 0; i < 360; i++){
+          X[i] = i * PI / 180;
+          Y[i] = sin(X[i]);
+     }
+     plot(X, Y, 360, "First", &(bool){false}, true);
+     free(X);
+     free(Y);
      return 0;
 }
