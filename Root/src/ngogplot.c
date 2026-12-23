@@ -294,7 +294,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 30, marge_b = 10;
+     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 10, marge_b = 30;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
