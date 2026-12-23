@@ -7,6 +7,7 @@
 #include <SDL3/SDL_main.h>
 #include <string.h>
 #include <time.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 #define PI 3.1415926535897932384626433832795028841971
 
@@ -132,7 +133,7 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int d_w = screen.w, d_h = screen.h, W, H;
+     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 10, marge_b = 30;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
@@ -153,6 +154,13 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
                min_Y = donnees.X.X[donnees.X.columns + a];
           }
      }
+
+     double marge_X = (max_X - min_X) * 0.05;
+     double marge_Y = (max_Y - min_Y) * 0.05;
+     min_X = min_X - marge_X;
+     max_X = max_X + marge_X;
+     min_Y = min_Y - marge_Y;
+     max_Y = max_Y + marge_Y;
      int sx, sy, z = 0;
      Uint8 r, g, b;
 
@@ -177,14 +185,14 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
           }
           SDL_GetWindowSizeInPixels(fenetre, &W, &H);
 
-          double scale_x = (W - 40) / (max_X - min_X);
-          double scale_y = (H - 40) / (max_Y - min_Y);
+          double scale_x = (W - marge_g - marge_d) / (max_X - min_X);
+          double scale_y = (H - marge_h - marge_b) / (max_Y - min_Y);
           
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           SDL_RenderClear(rendu);
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
-          SDL_RenderLine(rendu, 30, H - 30, W - 10, H - 30);
-          SDL_RenderLine(rendu, 30, 10, 30, H - 30);
+          SDL_RenderLine(rendu, marge_g, H - marge_b, W - marge_d, H - marge_b);
+          SDL_RenderLine(rendu, marge_g, marge_h, marge_g, H - marge_b);
           int pas;
           if (grillage == true){
                pas = 10;
@@ -194,17 +202,17 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
           }
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 60);
           int i;
-          for (i = 0; 30 + i * pas <= (W - 10); i++){
-               int x = 30 + i * pas;
-               SDL_RenderLine(rendu, x, 10, x, H - 30);
+          for (i = 0; marge_g + i * pas <= (W - marge_d); i++){
+               int x = marge_g + i * pas;
+               SDL_RenderLine(rendu, x, marge_h, x, H - marge_b);
           }
-          for (i = 0; H - 30 - i * pas >= 10; i++){
-               int y = H - 30 - i * pas;
-               SDL_RenderLine(rendu, 30, y, W - 10, y);
+          for (i = 0; H - marge_b - i * pas >= marge_h; i++){
+               int y = H - marge_b - i * pas;
+               SDL_RenderLine(rendu, marge_g, y, W - marge_d, y);
           }
           for (i = 0; i < donnees.X.columns; i++){
-               sx = 30 + (donnees.X.X[i] - min_X) * scale_x;
-               sy = (H - 30) - (donnees.X.X[donnees.X.columns + i] - min_Y) * scale_y;
+               sx = marge_g + (donnees.X.X[i] - min_X) * scale_x;
+               sy = (H - marge_b) - (donnees.X.X[donnees.X.columns + i] - min_Y) * scale_y;
                getcolor((int)donnees.Y.X[i], &r, &g, &b);
                SDL_SetRenderDrawColor(rendu, r, g, b, 255);
                DrawFilledCircle(rendu, sx, sy, 8);
@@ -245,7 +253,7 @@ Dataset jampoints(double noise, int n_class, int n_x, int number){
      setlist(&liste.X, n_x, number);
      setlist(&liste.Y, 1, number);
      double d_min = 1 / (noise * sqrt(n_class));
-     double R = d_min / (2 * sin(M_PI / n_class));
+     double R = d_min / (2 * sin(PI / n_class));
      double sigma = 1 / (4 * sqrt(n_class));
 
      double *centres = calloc((n_x * n_class), sizeof(double));
@@ -286,7 +294,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int d_w = screen.w, d_h = screen.h, W, H;
+     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 30, marge_b = 10;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
@@ -311,6 +319,13 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                max_y = b;
           }
      }
+
+     double marge_X = (max_x - min_x) * 0.05;
+     double marge_Y = (max_y - min_y) * 0.05;
+     min_x = min_x - marge_X;
+     max_x = max_x + marge_X;
+     min_y = min_y - marge_Y;
+     max_y = max_y + marge_Y;
      int z = 0;
      while (continuer == true){
           SDL_Event event;
@@ -333,14 +348,14 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
           SDL_GetWindowSizeInPixels(fenetre, &W, &H);
 
-          double scale_x = (W - 40) / (max_x - min_x);
-          double scale_y = (H - 40) / (max_y - min_y);
+          double scale_x = (W - marge_g - marge_d) / (max_x - min_x);
+          double scale_y = (H - marge_h - marge_b) / (max_y - min_y);
           
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderClear(rendu);
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
-          SDL_RenderLine(rendu, 30, H - 30, W - 10, H - 30);
-          SDL_RenderLine(rendu, 30, 10, 30, H - 30);
+          SDL_RenderLine(rendu, marge_g, H - marge_b, W - marge_d, H - marge_b);
+          SDL_RenderLine(rendu, marge_g, marge_h, marge_g, H - marge_b);
           int pas;
           if (grillage == true){
                pas = 10;
@@ -350,18 +365,18 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
-          for (i = 0; 30 + i * pas <= (W - 10); i++){
-               int x = 30 + i * pas;
-               SDL_RenderLine(rendu, x, 10, x, H - 30);
+          for (i = 0; marge_g + i * pas <= (W - marge_d); i++){
+               int x = marge_g + i * pas;
+               SDL_RenderLine(rendu, x, marge_h, x, H - marge_b);
           }
-          for (i = 0; H - 30 - i * pas >= 10; i++){
-               int y = H - 30 - i * pas;
-               SDL_RenderLine(rendu, 30, y, W - 10, y);
+          for (i = 0; H - marge_b - i * pas >= marge_h; i++){
+               int y = H - marge_b - i * pas;
+               SDL_RenderLine(rendu, marge_g, y, W - marge_d, y);
           }
 
           for (int t = 0; t < n; t++){
-               coords[t].x = (float)(30 + (X[t] - min_x) * scale_x);
-               coords[t].y = (float)((H - 30) - (Y[t] - min_y) * scale_y);
+               coords[t].x = (float)(marge_g + (X[t] - min_x) * scale_x);
+               coords[t].y = (float)((H - marge_b) - (Y[t] - min_y) * scale_y);
           }
 
           SDL_SetRenderDrawColor(rendu, 255, 255, 0, 255);
@@ -428,7 +443,7 @@ int main(int argc, char *argv[]){
      double *X = malloc(360 * sizeof(double));
      double *Y = malloc(360 * sizeof(double));
      for (int i = 0; i < 360; i++){
-          X[i] = i + 180;
+          X[i] = i - 180;
           Y[i] = (X[i]) * (X[i]);
      }
      plot(X, Y, 360, "First", &(bool){false}, true);
