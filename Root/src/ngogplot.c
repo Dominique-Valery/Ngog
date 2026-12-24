@@ -58,60 +58,66 @@ void DrawFilledCircle(SDL_Renderer *renderer, int a, int b, int r){
 }
 
 bool DrawCenterTextH(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x_center, float y, SDL_Color color){
-     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+     SDL_Surface *area = TTF_RenderText_Blended(font, text, 0, color);
      if (area == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
      if (texture == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_DestroySurface(area);
      float w, h;
      SDL_GetTextureSize(texture, &w, &h);
-     SDL_FRect s = {x_center - w / 2.00, y, w, h}
+     SDL_FRect s = {x_center - w / 2.00, y, w, h};
      SDL_RenderTexture(rendu, texture, NULL, &s);
      SDL_DestroyTexture(texture);
      return true;
 }
 
 bool DrawCenterTextV(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x, float y_center, SDL_Color color){
-     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+     SDL_Surface *area = TTF_RenderText_Blended(font, text, 0, color);
      if (area == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
      if (texture == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_DestroySurface(area);
      float w, h;
      SDL_GetTextureSize(texture, &w, &h);
-     SDL_FRect s = {x, y_center - h / 2.00, w, h}
+     SDL_FRect s = {x, y_center - h / 2.00, w, h};
      SDL_RenderTexture(rendu, texture, NULL, &s);
      SDL_DestroyTexture(texture);
      return true;
 }
 
-bool DrawCenterTextH(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x_center, float y_center, SDL_Color color){
-     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+bool DrawCenterTextHV(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x_center, float y_center, SDL_Color color){
+     SDL_Surface *area = TTF_RenderText_Blended(font, text, 0, color);
      if (area == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
      if (texture == NULL){
-          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          SDL_Log("Dessin du texte impossible : %s", SDL_GetError());
+          SDL_DestroySurface(area);
           return false;
      }
      SDL_DestroySurface(area);
      float w, h;
      SDL_GetTextureSize(texture, &w, &h);
-     SDL_FRect s = {x_center - w / 2.00, y_center - h / 2.00, w, h}
+     SDL_FRect s = {x_center - w / 2.00, y_center - h / 2.00, w, h};
      SDL_RenderTexture(rendu, texture, NULL, &s);
      SDL_DestroyTexture(texture);
      return true;
@@ -425,12 +431,12 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           return false;
      }
      char *text3 = malloc((size_t)len + 1);
-     if (text1 == NULL){
+     if (text3 == NULL){
           printf("Erreur au nivequ des graduations X");
           return false;
      }
      char *text4 = malloc((size_t)lan + 1);
-     if (text2 == NULL){
+     if (text4 == NULL){
           printf("Erreur au niveau des vafiations Y");
           return false;
      }
@@ -451,7 +457,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
      TTF_GetStringSize(font, text2, 0, &w, &h_max);
      TTF_GetStringSize(font, text4, 0, &w, &h_min);
-     if (h_max > h_min);{
+     if (h_max > h_min){
           h_label = h_max;
      }
      else {
@@ -519,11 +525,11 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                pas = 40;
           }
 
-          SDL_SetRenderDrawColor(rendu, 255, 255, 
+          SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           double p_v_x = (max_x - min_x) / n_grad_x, p_v_y = (max_y - min_y) / n_grad_y;
-          for (int i = 0; marge_g + i * px_per_grad_h <= n_grad_x; i++){
+          for (int i = 0; marge_g + i * px_per_grad_h <= longueur_axe_x; i++){
                int q = marge_g + i * px_per_grad_h;
-               SDL_RenderLine(rendu, q, marge_h - 2, q, marge_h + 2);
+               SDL_RenderLine(rendu, q, marge_b - 2, q, marge_b + 2);
                
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
