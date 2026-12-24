@@ -370,6 +370,15 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
+     if (!TTF_Init()) {
+          SDL_Log("TTF_Init a échoué : %s", SDL_GetError());
+          return false;
+     }
+     TTF_Font *font = TTF_OpenFont("../Polices/Playfair/PlayfairDisplay-Regular.ttf",24.0f);
+     if (font == NULL){
+          SDL_Log("Police introuvable : %s", SDL_GetError());
+          return false;
+     }
      int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 20, marge_b = 40;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
@@ -527,9 +536,9 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           double p_v_x = (max_x - min_x) / n_grad_x, p_v_y = (max_y - min_y) / n_grad_y;
-          for (int i = 0; marge_g + i * px_per_grad_h <= longueur_axe_x; i++){
+          for (int i = 0; marge_g + i * px_per_grad_h <= longueur_axe_x + marge_g; i++){
                int q = marge_g + i * px_per_grad_h;
-               SDL_RenderLine(rendu, q, marge_b - 2, q, marge_b + 2);
+               SDL_RenderLine(rendu, q, marge_d - 2, q, marge_d + 2);
                
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
