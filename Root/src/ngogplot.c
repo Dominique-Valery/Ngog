@@ -133,7 +133,17 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 10, marge_b = 30;
+
+     if (!TTF_Init()) {
+          SDL_Log("TTF_Init a échoué : %s", SDL_GetError());
+          return false;
+     }
+     TTF_Font *font = TTF_OpenFont("../Polices/Playfair/PlayfairDisplay-Regular.ttf",24.0f);
+     if (font == NULL){
+          SDL_Log("Police introuvable : %s", SDL_GetError());
+          return false;
+     }
+     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 20, marge_b = 40;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
@@ -294,7 +304,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_Log("Error : %s\n", SDL_GetError());
           return false;
      }
-     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 10, marge_b = 30;
+     int d_w = screen.w, d_h = screen.h, W, H, marge_g = 80, marge_d = 10, marge_h = 20, marge_b = 40;
      bool continuer = true;
      SDL_SetRenderDrawBlendMode(rendu, SDL_BLENDMODE_BLEND);
 
@@ -320,8 +330,10 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
      }
 
-     double marge_X = (max_x - min_x) * 0.05;
-     double marge_Y = (max_y - min_y) * 0.05;
+     double marge = 0.00;
+
+     double marge_X = (max_x - min_x) * marge;
+     double marge_Y = (max_y - min_y) * marge;
      min_x = min_x - marge_X;
      max_x = max_x + marge_X;
      min_y = min_y - marge_Y;
@@ -440,19 +452,19 @@ int main(int argc, char *argv[]){
      printpoints(d, "Jam", false, &(bool){false});
      free(d.X.X);
      free(d.Y.X);
-     double *X = malloc(360 * sizeof(double));
-     double *Y = malloc(360 * sizeof(double));
-     for (int i = 0; i < 360; i++){
-          X[i] = i - 180;
+     double *X = malloc(1000 * sizeof(double));
+     double *Y = malloc(1000 * sizeof(double));
+     for (int i = 0; i < 1000; i++){
+          X[i] = i - 500;
           Y[i] = (X[i]) * (X[i]);
      }
-     plot(X, Y, 360, "First", &(bool){false}, true);
+     plot(X, Y, 1000, "First", &(bool){false}, true);
 
-     for (int i = 0; i < 360; i++){
+     for (int i = 0; i < 1000; i++){
           X[i] = i * PI / 180;
           Y[i] = sin(X[i]);
      }
-     plot(X, Y, 360, "Second", &(bool){false}, true);
+     plot(X, Y, 1000, "Second", &(bool){false}, true);
      free(X);
      free(Y);
 
