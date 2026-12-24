@@ -419,7 +419,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
 bool plotf(Fonction1 f, int n_points, double x_min, double x_max, char *title, bool save, bool grillage){
      double d = x_max - x_min;
-     double pas = d / n_points;
+     double pas = d / (n_points - 1);
 
      double *X = malloc(n_points * sizeof(double));
      double *Y = malloc(n_points * sizeof(double));
