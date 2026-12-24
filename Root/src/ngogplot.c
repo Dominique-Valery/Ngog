@@ -473,6 +473,11 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           h_label = h_min;
      }
 
+     free(text4);
+     free(text3);
+     free(text2);
+     free(text1);
+
      int px_per_grad_h = w_label + 30;
      int px_per_grad_v = h_label + 30;
 
@@ -534,12 +539,19 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                pas = 40;
           }
 
+          float ecart_x = (float)longueur_axe_x / n_grad_x;
+
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           double p_v_x = (max_x - min_x) / n_grad_x, p_v_y = (max_y - min_y) / n_grad_y;
           for (int i = 0; marge_g + i * px_per_grad_h <= longueur_axe_x + marge_g; i++){
-               int q = marge_g + i * px_per_grad_h;
-               SDL_RenderLine(rendu, q, marge_d - 2, q, marge_d + 2);
-               
+               float q = marge_g + i * ecart_x;
+               SDL_RenderLine(rendu, q, H - marge_b - 2, q, H - marge_b + 2);
+               char buffer_x[64];
+               double m = min_x + i * p_v_x;
+               snprintf(buffer_x, sizeof(buffer_x), "%.1f", m);
+               SDL_Color col = {255, 255, 255, 255};
+               DrawCenterTextH(font, rendu, buffer_x, q, H - marge_b - 4, col);
+          }
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
           for (i = 0; marge_g + i * pas <= (W - marge_d); i++){
