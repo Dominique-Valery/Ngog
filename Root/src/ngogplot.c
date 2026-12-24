@@ -57,6 +57,66 @@ void DrawFilledCircle(SDL_Renderer *renderer, int a, int b, int r){
      }
 }
 
+bool DrawCenterTextH(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x_center, float y, SDL_Color color){
+     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+     if (area == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
+     if (texture == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_DestroySurface(area);
+     float w, h;
+     SDL_GetTextureSize(texture, &w, &h);
+     SDL_FRect s = {x_center - w / 2.00, y, w, h}
+     SDL_RenderTexture(rendu, texture, NULL, &s);
+     SDL_DestroyTexture(texture);
+     return true;
+}
+
+bool DrawCenterTextV(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x, float y_center, SDL_Color color){
+     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+     if (area == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
+     if (texture == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_DestroySurface(area);
+     float w, h;
+     SDL_GetTextureSize(texture, &w, &h);
+     SDL_FRect s = {x, y_center - h / 2.00, w, h}
+     SDL_RenderTexture(rendu, texture, NULL, &s);
+     SDL_DestroyTexture(texture);
+     return true;
+}
+
+bool DrawCenterTextH(TTF_Font *font, SDL_Renderer *rendu, const char *text, float x_center, float y_center, SDL_Color color){
+     SDL_Surface *area = TTF_RebderText_Blended(font, text, 0, color);
+     if (area == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_Texture *texture = SDL_CreateTextureFromSurface(rendu, area);
+     if (texture == NULL){
+          SDL_Log("Dessin du texte impossible", SDL_GetError());
+          return false;
+     }
+     SDL_DestroySurface(area);
+     float w, h;
+     SDL_GetTextureSize(texture, &w, &h);
+     SDL_FRect s = {x_center - w / 2.00, y_center - h / 2.00, w, h}
+     SDL_RenderTexture(rendu, texture, NULL, &s);
+     SDL_DestroyTexture(texture);
+     return true;
+}
+
 void getcolor(int classe, Uint8 *r, Uint8 *g, Uint8 *b){
 
      static const Uint8 palette[30] = {31, 119, 180, 255, 127, 14, 44, 160, 44, 214, 39, 40, 148, 103, 189, 140, 86, 75, 227, 119, 194, 127, 127, 127, 188, 189, 34, 23, 190, 207};
@@ -330,6 +390,77 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
      }
 
+     int len = snprintf(NULL, 0, "%g", max_x);
+     if (len < 0){
+          printf("Erreur au niveau des graduations X");
+          return false;
+     }
+     int lan = snprintf(NULL, 0, "%g", max_y);
+     if (lan < 0){
+          printf("Erreur au niveau des graduations Y");
+          return false;
+     }
+     char *text1 = malloc((size_t)len + 1);
+     if (text1 == NULL){
+          printf("Erreur au nivequ des graduations X");
+          return false;
+     }
+     char *text2 = malloc((size_t)lan + 1);
+     if (text2 == NULL){
+          printf("Erreur au niveau des vafiations Y");
+          return false;
+     }
+     snprintf(text1, (size_t)len + 1, "%g", max_x);
+     snprintf(text2, (size_t)lan + 1, "%g", max_y);
+
+
+     len = snprintf(NULL, 0, "%g", min_x);
+     if (len < 0){
+          printf("Erreur au niveau des graduations X");
+          return false;
+     }
+     lan = snprintf(NULL, 0, "%g", min_y);
+     if (lan < 0){
+          printf("Erreur au niveau des graduations Y");
+          return false;
+     }
+     char *text3 = malloc((size_t)len + 1);
+     if (text1 == NULL){
+          printf("Erreur au nivequ des graduations X");
+          return false;
+     }
+     char *text4 = malloc((size_t)lan + 1);
+     if (text2 == NULL){
+          printf("Erreur au niveau des vafiations Y");
+          return false;
+     }
+     snprintf(text3, (size_t)len + 1, "%g", min_x);
+     snprintf(text4, (size_t)lan + 1, "%g", min_y);
+
+     int w, w_min, w_max, h, h_min, h_max;
+
+     TTF_GetStringSize(font, text1, 0, &w_max, &h);
+     TTF_GetStringSize(font, text3, 0, &w_min, &h);
+     int w_label, h_label;
+     if (w_max > w_min){
+          w_label = w_max;
+     }
+     else {
+          w_label = w_min;
+     }
+
+     TTF_GetStringSize(font, text2, 0, &w, &h_max);
+     TTF_GetStringSize(font, text4, 0, &w, &h_min);
+     if (h_max > h_min);{
+          h_label = h_max;
+     }
+     else {
+          h_label = h_min;
+     }
+
+     int px_per_grad_h = w_label + 30;
+     int px_per_grad_v = h_label + 30;
+
      double marge = 0.00;
 
      double marge_X = (max_x - min_x) * marge;
@@ -362,6 +493,18 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
           double scale_x = (W - marge_g - marge_d) / (max_x - min_x);
           double scale_y = (H - marge_h - marge_b) / (max_y - min_y);
+
+          int longueur_axe_x = W - marge_g - marge_d;
+          int longueur_axe_y = H - marge_h - marge_b;
+
+          int n_grad_x = longueur_axe_x / px_per_grad_h;
+          if (n_grad_x < 2){
+               n_grad_x = 2;
+          }
+          int n_grad_y = longueur_axe_y / px_per_grad_v;
+          if (n_grad_y < 2){
+               n_grad_y = 2;
+          }
           
           SDL_SetRenderDrawColor(rendu, 0, 0, 0, 255);
           SDL_RenderClear(rendu);
@@ -375,6 +518,13 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           else {
                pas = 40;
           }
+
+          SDL_SetRenderDrawColor(rendu, 255, 255, 
+          double p_v_x = (max_x - min_x) / n_grad_x, p_v_y = (max_y - min_y) / n_grad_y;
+          for (int i = 0; marge_g + i * px_per_grad_h <= n_grad_x; i++){
+               int q = marge_g + i * px_per_grad_h;
+               SDL_RenderLine(rendu, q, marge_h - 2, q, marge_h + 2);
+               
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
           for (i = 0; marge_g + i * pas <= (W - marge_d); i++){
