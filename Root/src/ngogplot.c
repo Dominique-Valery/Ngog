@@ -8,22 +8,9 @@
 #include <string.h>
 #include <time.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include "../include/ngogplot.h"
 
 #define PI 3.1415926535897932384626433832795028841971
-
-typedef struct {
-     int lines;
-     int columns;
-     double *X;
-}Liste;
-
-typedef struct {
-     Liste X;
-     Liste Y;
-}Dataset;
-
-typedef double (*Fonction1)(double);
-typedef double (*Fonction2)(void);
 
 double gauss(void){
      double u1 = rando() + 0.5;
@@ -309,6 +296,8 @@ bool printpoints(Dataset donnees, char *title, bool grillage, bool *save){
           SDL_Delay(16);
      }
 
+     TTF_CloseFont(font);
+     TTF_Quit();
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
      SDL_Quit();
@@ -575,7 +564,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
           float ecart_y = (float)longueur_axe_y / n_grad_y;
           
-          for (int i = 0; i >= n_grad_y; i++){
+          for (int i = 0; i <= n_grad_y; i++){
                float p = (H - marge_b) - i * ecart_y;
                SDL_RenderLine(rendu, marge_g - 2, p, marge_g + 2, p);
                char buffer_y[64];
@@ -618,7 +607,8 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_RenderPresent(rendu);
           SDL_Delay(16);
      }
-
+     TTF_CloseFont(font);
+     TTF_Quit();
      SDL_DestroyRenderer(rendu);
      SDL_DestroyWindow(fenetre);
      SDL_Quit();
@@ -647,36 +637,4 @@ bool plotf(Fonction1 f, int n_points, double x_min, double x_max, char *title, b
     free(Y);
 
     return true;
-}
-
-double polynome(double X){
-     return (-2.0 * (X * X)) + (3 * X) - 18;
-}
-
-int main(int argc, char *argv[]){
-     (void)argc;
-     (void)argv;
-     srand((unsigned int)time(NULL));
-     Dataset d = jampoints(5, 2, 2, 100);
-     printpoints(d, "Jam", false, &(bool){false});
-     free(d.X.X);
-     free(d.Y.X);
-     double *X = malloc(1000 * sizeof(double));
-     double *Y = malloc(1000 * sizeof(double));
-     for (int i = 0; i < 1000; i++){
-          X[i] = i - 500;
-          Y[i] = (X[i]) * (X[i]);
-     }
-     plot(X, Y, 1000, "First", &(bool){false}, true);
-
-     for (int i = 0; i < 1000; i++){
-          X[i] = i * PI / 180;
-          Y[i] = sin(X[i]);
-     }
-     plot(X, Y, 1000, "Second", &(bool){false}, true);
-     free(X);
-     free(Y);
-
-     plotf(polynome, 400, 0, 600, "First", false, true);
-     return 0;
 }
