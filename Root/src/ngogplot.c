@@ -95,7 +95,7 @@ bool DrawCenterTextV(TTF_Font *font, SDL_Renderer *rendu, const char *text, floa
      SDL_DestroySurface(area);
      float w, h;
      SDL_GetTextureSize(texture, &w, &h);
-     SDL_FRect s = {x, y_center - h / 2.00, w, h};
+     SDL_FRect s = {x - w, y_center - h / 2.00, w, h};
      SDL_RenderTexture(rendu, texture, NULL, &s);
      SDL_DestroyTexture(texture);
      return true;
@@ -452,7 +452,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
      snprintf(text3, (size_t)len + 1, "%.1f", min_x);
      snprintf(text4, (size_t)lan + 1, "%.1f", min_y);
 
-     int w, w_min, w_max, h, h_min, h_max;
+     int w_min, w_max, h, h_min, h_max, w_y_min, w_y_max;
 
      TTF_GetStringSize(font, text1, 0, &w_max, &h);
      TTF_GetStringSize(font, text3, 0, &w_min, &h);
@@ -464,20 +464,33 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           w_label = w_min;
      }
 
-     TTF_GetStringSize(font, text2, 0, &w, &h_max);
-     TTF_GetStringSize(font, text4, 0, &w, &h_min);
+     TTF_GetStringSize(font, text2, 0, &w_y_max, &h_max);
+     TTF_GetStringSize(font, text4, 0, &w_y_min, &h_min);
      if (h_max > h_min){
           h_label = h_max;
      }
      else {
           h_label = h_min;
      }
+     int w_y_label;
+     if (w_y_max > w_y_min){
+          w_y_label = w_y_max;
+     }
+     else {
+          w_y_label = w_y_min;
+     }
+     if (marge_g < w_y_label + 12){
+          marge_g = w_y_label + 12;
+          }
 
      if (marge_d < w_max / 2 + 5){
           marge_d = w_max / 2 + 8;
      }
      else if (marge_d == w_max / 2 +5){
           marge_d += 3;
+     }
+     if (marge_g < w_y_label + 12){
+          marge_g = w_y_label + 12;
      }
 
      free(text4);
@@ -550,7 +563,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 255);
           double p_v_x = (max_x - min_x) / n_grad_x, p_v_y = (max_y - min_y) / n_grad_y;
-          for (int i = 0; marge_g + i * px_per_grad_h <= longueur_axe_x + marge_g; i++){
+          for (int i = 0; i <= n_grad_x; i++){
                float q = marge_g + i * ecart_x;
                SDL_RenderLine(rendu, q, H - marge_b - 2, q, H - marge_b + 2);
                char buffer_x[64];
@@ -562,14 +575,14 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
 
           float ecart_y = (float)longueur_axe_y / n_grad_y;
           
-          for (int i = 0; H - marge_b - i * px_per_grad_v >= longueur_axe_y + marge_h; i++){
-               float p = H - marge_b + i * ecart_y;
+          for (int i = 0; i >= n_grad_y; i++){
+               float p = (H - marge_b) - i * ecart_y;
                SDL_RenderLine(rendu, marge_g - 2, p, marge_g + 2, p);
                char buffer_y[64];
                double o = min_y + i * p_v_y;
                snprintf(buffer_y, sizeof(buffer_y), "%.1f", o);
                SDL_Color col2 = {255, 255, 255, 255};
-               DrawCenterTextV(font, rendu, buffer_y, marge - 2, p, col2);
+               DrawCenterTextV(font, rendu, buffer_y, marge_g - 6, p, col2);
           }
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
