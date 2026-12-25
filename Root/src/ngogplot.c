@@ -374,7 +374,7 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           SDL_Log("TTF_Init a échoué : %s", SDL_GetError());
           return false;
      }
-     TTF_Font *font = TTF_OpenFont("../Polices/Playfair/PlayfairDisplay-Regular.ttf",24.0f);
+     TTF_Font *font = TTF_OpenFont("../Polices/Roboto/Roboto-Regular.ttf",24.0f);
      if (font == NULL){
           SDL_Log("Police introuvable : %s", SDL_GetError());
           return false;
@@ -405,12 +405,12 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           }
      }
 
-     int len = snprintf(NULL, 0, "%g", max_x);
+     int len = snprintf(NULL, 0, "%.1f", max_x);
      if (len < 0){
           printf("Erreur au niveau des graduations X");
           return false;
      }
-     int lan = snprintf(NULL, 0, "%g", max_y);
+     int lan = snprintf(NULL, 0, "%.1f", max_y);
      if (lan < 0){
           printf("Erreur au niveau des graduations Y");
           return false;
@@ -425,16 +425,16 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           printf("Erreur au niveau des vafiations Y");
           return false;
      }
-     snprintf(text1, (size_t)len + 1, "%g", max_x);
-     snprintf(text2, (size_t)lan + 1, "%g", max_y);
+     snprintf(text1, (size_t)len + 1, "%.1f", max_x);
+     snprintf(text2, (size_t)lan + 1, "%.1f", max_y);
 
 
-     len = snprintf(NULL, 0, "%g", min_x);
+     len = snprintf(NULL, 0, "%.1f", min_x);
      if (len < 0){
           printf("Erreur au niveau des graduations X");
           return false;
      }
-     lan = snprintf(NULL, 0, "%g", min_y);
+     lan = snprintf(NULL, 0, "%.1f", min_y);
      if (lan < 0){
           printf("Erreur au niveau des graduations Y");
           return false;
@@ -449,8 +449,8 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
           printf("Erreur au niveau des vafiations Y");
           return false;
      }
-     snprintf(text3, (size_t)len + 1, "%g", min_x);
-     snprintf(text4, (size_t)lan + 1, "%g", min_y);
+     snprintf(text3, (size_t)len + 1, "%.1f", min_x);
+     snprintf(text4, (size_t)lan + 1, "%.1f", min_y);
 
      int w, w_min, w_max, h, h_min, h_max;
 
@@ -471,6 +471,13 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
      }
      else {
           h_label = h_min;
+     }
+
+     if (marge_d < w_max / 2 + 5){
+          marge_d = w_max / 2 + 8;
+     }
+     else if (marge_d == w_max / 2 +5){
+          marge_d += 3;
      }
 
      free(text4);
@@ -551,6 +558,18 @@ bool plot(double X[], double Y[], int n, char *title, bool *save, bool grillage)
                snprintf(buffer_x, sizeof(buffer_x), "%.1f", m);
                SDL_Color col = {255, 255, 255, 255};
                DrawCenterTextH(font, rendu, buffer_x, q, H - marge_b - 4, col);
+          }
+
+          float ecart_y = (float)longueur_axe_y / n_grad_y;
+          
+          for (int i = 0; H - marge_b - i * px_per_grad_v >= longueur_axe_y + marge_h; i++){
+               float p = H - marge_b + i * ecart_y;
+               SDL_RenderLine(rendu, marge_g - 2, p, marge_g + 2, p);
+               char buffer_y[64];
+               double o = min_y + i * p_v_y;
+               snprintf(buffer_y, sizeof(buffer_y), "%.1f", o);
+               SDL_Color col2 = {255, 255, 255, 255};
+               DrawCenterTextV(font, rendu, buffer_y, marge - 2, p, col2);
           }
           SDL_SetRenderDrawColor(rendu, 255, 255, 255, 60);
           int i;
